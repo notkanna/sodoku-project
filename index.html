@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sudoku Master</title>
+    <link rel="stylesheet" href="styles.css">
+    <!-- Load FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="dark-mode"> <!-- Default to Dark Mode -->
+
+    <!-- Global Navigation & Economy Header -->
+    <header id="main-header" class="hidden">
+        <div class="logo">
+            <i class="fa-solid fa-table-cells"></i> Sudoku Master
+        </div>
+        <div class="controls">
+            <div class="high-score-display" title="Best Manual Solve Time">
+                <i class="fa-solid fa-stopwatch" style="color: var(--success-neon);"></i>
+                <span id="best-time-display">--:--</span>
+            </div>
+            <div class="coin-display">
+                <i class="fa-solid fa-coins" style="color: #ffd700;"></i>
+                <span id="coin-count">100</span>
+            </div>
+            <button id="theme-toggle" class="icon-btn" title="Toggle Light/Dark Mode"><i class="fa-solid fa-moon"></i></button>
+            <button id="logout-btn" class="icon-btn exit-btn" title="Logout"><i class="fa-solid fa-right-from-bracket"></i></button>
+        </div>
+    </header>
+
+    <main id="app-container">
+        
+        <!-- View 1: Signup Screen -->
+        <section id="view-signup" class="view active-view slide-in">
+            <div class="glass-card auth-card">
+                <h1>Create Account</h1>
+                <p>Start with 100 free coins!</p>
+                <input type="text" id="signup-user" placeholder="Username" autocomplete="off">
+                <input type="password" id="signup-pass" placeholder="Password">
+                <button class="btn primary-btn" onclick="app.handleSignup()">Sign Up</button>
+                <p class="switch-auth">Already have an account? <a href="#" onclick="app.switchView('view-login')">Login here</a></p>
+            </div>
+        </section>
+
+        <!-- View 2: Login Screen -->
+        <section id="view-login" class="view">
+            <div class="glass-card auth-card">
+                <h1>Welcome Back</h1>
+                <input type="text" id="login-user" placeholder="Username" autocomplete="off">
+                <input type="password" id="login-pass" placeholder="Password">
+                <button class="btn primary-btn" onclick="app.handleLogin()">Login</button>
+                <p class="switch-auth">New player? <a href="#" onclick="app.switchView('view-signup')">Sign up here</a></p>
+            </div>
+        </section>
+
+        <!-- View 3: Home Screen -->
+        <section id="view-home" class="view home-view">
+            <!-- CSS will handle the background sudoku image -->
+            <div class="glass-card hero-card">
+                <h1 class="glitch-text" data-text="SUDOKU">SUDOKU</h1>
+                <p>Challenge your mind. Earn coins.</p>
+                <button class="btn pulse-btn giant-btn" onclick="app.switchView('view-mode-select')">
+                    <i class="fa-solid fa-play"></i> START GAME
+                </button>
+                <button class="btn leaderboard-btn" onclick="app.showLeaderboard()">
+                    <i class="fa-solid fa-trophy"></i> Leaderboard
+                </button>
+            </div>
+        </section>
+
+        <!-- View 3.5: Mode Selection -->
+        <section id="view-mode-select" class="view">
+            <div class="glass-card difficulty-card">
+                <h2>Select Game Mode</h2>
+                <div class="diff-grid" style="flex-direction: column;">
+                    <button class="btn diff-btn medium" onclick="app.switchView('view-difficulty')">Generate New Puzzle</button>
+                    <button class="btn diff-btn hard" onclick="app.startCustomPuzzle()">Input Custom Puzzle</button>
+                </div>
+                <button class="btn text-btn mt-2" onclick="app.switchView('view-home')">Back</button>
+            </div>
+        </section>
+
+        <!-- View 4: Difficulty Selection -->
+        <section id="view-difficulty" class="view">
+            <div class="glass-card difficulty-card">
+                <h2>Select Difficulty</h2>
+                <div class="diff-grid">
+                    <button class="btn diff-btn easy" onclick="app.startGame('EASY')">Easy</button>
+                    <button class="btn diff-btn medium" onclick="app.startGame('MEDIUM')">Medium</button>
+                    <button class="btn diff-btn hard" onclick="app.startGame('HARD')">Hard</button>
+                </div>
+                <button class="btn text-btn mt-2" onclick="app.switchView('view-mode-select')">Back</button>
+            </div>
+        </section>
+
+        <!-- View 5: Game Board Interface -->
+        <section id="view-game" class="view">
+            <div class="game-layout">
+                <div class="board-section">
+                    <div id="sudoku-grid" class="sudoku-grid">
+                        <!-- Generated by JS -->
+                    </div>
+                </div>
+                <div class="tools-section glass-card">
+                    <h2>Tools</h2>
+                    <div id="game-timer" class="timer-display">00:00</div>
+                    <button id="btn-check" class="btn tool-btn check-btn" onclick="app.useCheck()">
+                        <i class="fa-solid fa-spell-check"></i> Novel Check <span class="cost">(-5 <i class="fa-solid fa-coins"></i>)</span>
+                    </button>
+                    <button id="btn-hint" class="btn tool-btn hint-btn" onclick="app.useHint()">
+                        <i class="fa-solid fa-lightbulb"></i> Reveal Hint <span class="cost">(-10 <i class="fa-solid fa-coins"></i>)</span>
+                    </button>
+                    <button id="btn-auto-solve" class="btn tool-btn auto-solve-btn" onclick="app.useAutoSolve()">
+                        <i class="fa-solid fa-magic"></i> Auto Solve <span class="cost">(-100 <i class="fa-solid fa-coins"></i>)</span>
+                    </button>
+                    <button id="btn-proceed-solve" class="btn primary-btn hidden" onclick="app.proceedToSolve()">
+                        <i class="fa-solid fa-magic"></i> Proceed to Solve
+                    </button>
+                    <div class="numpad" id="numpad">
+                        <!-- Numbers 1-9 generated by JS -->
+                    </div>
+                    <button class="btn danger-btn w-full" onclick="app.clearUserInputs()">Clear Answers</button>
+                    <button class="btn danger-btn w-full" onclick="app.abandonGame()">Abandon Game</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- View 6: Leaderboard -->
+        <section id="view-leaderboard" class="view">
+            <div class="glass-card leaderboard-card">
+                <h2><i class="fa-solid fa-trophy"></i> Leaderboard</h2>
+                <p>Top players ranked by best solve time.</p>
+                <div class="leaderboard-table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Player</th>
+                                <th>Best Time</th>
+                                <th>Coins</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leaderboard-body">
+                            <!-- JS will populate this -->
+                        </tbody>
+                    </table>
+                </div>
+                <button class="btn text-btn mt-2" onclick="app.switchView('view-home')">Back</button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Modal Overlay for Notifications (Win / Errors) -->
+    <div id="modal-overlay">
+        <div class="glass-card modal-card" id="modal-content">
+            <h2 id="modal-title">Notification</h2>
+            <p id="modal-desc"></p>
+            <button class="btn primary-btn" onclick="app.closeModal()">OK</button>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
